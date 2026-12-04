@@ -41,19 +41,14 @@ type Elm = elm.Elm
 // value across handlers via dependency injection.
 type StreamBroker = broker.Broker
 
-// StreamBrokerConfig customizes how NewStreamBroker builds the
-// underlying pub/sub backend — for example, switching from the default
-// in-process implementation to a Redis PUB/SUB-backed one for
-// horizontally scaled deployments. Values are produced by
-// backend-specific factory helpers rather than constructed directly.
-type StreamBrokerConfig = broker.Config
+// StreamSubscription is the handle StreamBroker.Subscribe returns.
+// Payloads arrive on PayloadCh; Close (or canceling the context passed
+// to Subscribe) tears the subscription down.
+type StreamSubscription = broker.Subscription
 
-// WithRedisStreamBroker returns a StreamBrokerConfig that routes NewStreamBroker's
-// Publish and Subscribe through Redis PUB/SUB instead of the default
-// in-process channel implementation. The client is used as-is — pass an
-// already-configured *redis.Client (or any implementation of
-// redis.UniversalClient) so its connection pool and options can be
-// shared with the rest of the application. NewStreamBroker only calls
-// Publish and Subscribe on it, so a single-node client, a ClusterClient,
-// and a FailoverClient are all acceptable inputs.
-var WithRedisStreamBroker = broker.WithRedis
+// NewStreamSubscription builds the StreamSubscription a custom
+// StreamBroker implementation returns from Subscribe. payloadCh is the
+// channel the subscriber reads from; closeFn tears the subscription
+// down and must be safe to call more than once. See turbo/redisbroker
+// for an implementation built on it.
+var NewStreamSubscription = broker.NewSubscription

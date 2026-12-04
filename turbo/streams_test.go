@@ -220,21 +220,7 @@ func TestStreamAttrHelpers(t *testing.T) {
 }
 
 func TestNewStreamBroker(t *testing.T) {
-	tests := []struct {
-		name string
-		cfgs []StreamBrokerConfig
-	}{
-		{
-			name: "no config returns default (in-process) broker",
-			cfgs: nil,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			sb := NewStreamBroker(tt.cfgs...)
-			assert.NotNil(t, sb)
-		})
-	}
+	assert.NotNil(t, NewStreamBroker())
 }
 
 // stubContent is a StreamContent used to drive Broadcast tests without

@@ -75,12 +75,9 @@ func (b *defaultBroker) Subscribe(ctx context.Context, streams ...string) (*Subs
 
 	stopCtxWatch := context.AfterFunc(ctx, unSubscribe)
 
-	return &Subscription{
-		PayloadCh: ch,
-		unSubscribe: func() error {
-			stopCtxWatch()
-			unSubscribe()
-			return nil
-		},
-	}, nil
+	return NewSubscription(ch, func() error {
+		stopCtxWatch()
+		unSubscribe()
+		return nil
+	}), nil
 }

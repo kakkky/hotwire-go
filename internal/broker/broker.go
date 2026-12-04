@@ -21,6 +21,17 @@ type Broker interface {
 	Subscribe(ctx context.Context, streams ...string) (*Subscription, error)
 }
 
+// New constructs the in-process Broker: a single Go process, no
+// persistence, no fan-out across replicas. Distributed backends live
+// in their own packages (for example turbo/redisbroker) so that their
+// client libraries are only pulled in by applications that use them.
+//
+// The returned Broker is safe for concurrent use and is intended to
+// be built once at application start-up and shared across handlers.
+func New() Broker {
+	return newDefaultBroker()
+}
+
 // Subscription is the handle Broker.Subscribe returns. Received
 // payloads arrive on PayloadCh in publish order per stream; when the
 // caller subscribes to more than one stream, payloads from all of them
@@ -36,6 +47,15 @@ type Subscription struct {
 	unSubscribe func() error
 }
 
+// NewSubscription builds the Subscription a Broker implementation
+// returns from Subscribe. payloadCh is the channel the subscriber reads
+// from; closeFn tears the subscription down and must be safe to call
+// more than once, since both Close and context cancellation may reach
+// it.
+func NewSubscription(payloadCh <-chan []byte, closeFn func() error) *Subscription {
+	return &Subscription{PayloadCh: payloadCh, unSubscribe: closeFn}
+}
+
 // Close tears down the subscription: it removes the underlying channel
 // from every stream's subscriber set and stops the context watcher
 // started by Subscribe. It is safe to call more than once and safe to
@@ -46,28 +66,4 @@ type Subscription struct {
 // I/O error while unsubscribing).
 func (s *Subscription) Close() error {
 	return s.unSubscribe()
-}
-
-// New constructs a Broker, choosing its backend from the given
-// Configs. With no Configs the returned value is backed by an
-// in-process implementation: a single Go process, no persistence, no
-// fan-out across replicas. Passing WithRedis switches the backend to
-// Redis PUB/SUB so multiple processes can share the same stream
-// namespace.
-//
-// The returned Broker is safe for concurrent use and is intended to
-// be built once at application start-up and shared across handlers.
-func New(cfgs ...Config) Broker {
-	c := &configs{}
-	for _, cfg := range cfgs {
-		cfg(c)
-	}
-	var broker Broker
-	switch {
-	case c.redisClient != nil:
-		broker = newRedisBroker(c.redisClient)
-	default:
-		broker = newDefaultBroker()
-	}
-	return broker
 }
