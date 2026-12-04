@@ -1,4 +1,4 @@
-package broker
+package redisbroker
 
 import (
 	"context"
@@ -27,6 +27,12 @@ func recvWithin(t *testing.T, ch <-chan []byte, d time.Duration) ([]byte, bool) 
 	case <-time.After(d):
 		return nil, false
 	}
+}
+
+func TestNewStreamBroker(t *testing.T) {
+	client := redis.NewClient(&redis.Options{Addr: "localhost:0"})
+	t.Cleanup(func() { _ = client.Close() })
+	assert.NotNil(t, NewStreamBroker(client))
 }
 
 func TestRedisBroker_PublishSubscribe(t *testing.T) {

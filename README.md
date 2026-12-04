@@ -69,7 +69,8 @@ import (
 ### Turbo Streams over SSE (broadcasting)
 
 - `StreamBroker` interface with an in-process default and a drop-in Redis
-  PUB/SUB backend (`WithRedisStreamBroker`) for horizontal scaling
+  PUB/SUB backend (`turbo/redisbroker`) for horizontal scaling. The Redis
+  client is only pulled into applications that import `turbo/redisbroker`
 - `StreamSSEBroadcastHandler` — ready-to-mount `http.Handler` with configurable
   heartbeat interval
 - `StreamSSEBroadcastSource` — signed `<turbo-stream-source>` tag helper
@@ -137,7 +138,7 @@ helper bakes into each token is available in `ctx`. The SSE endpoint
 reads the cookie directly and does not need the middleware:
 
 ```go
-sb := turbo.NewStreamBroker() // or turbo.NewStreamBroker(turbo.WithRedisStreamBroker(rdb))
+sb := turbo.NewStreamBroker() // or redisbroker.NewStreamBroker(rdb) from turbo/redisbroker
 mux.Handle(turbo.StreamSSEBroadcastPath, turbo.StreamSSEBroadcastHandler(sb))
 mux.Handle("/", turbo.StreamSSEBroadcastMiddleware(pageHandler))
 

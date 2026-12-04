@@ -5,8 +5,7 @@ import "time"
 // StreamSSEBroadcastConfig customizes StreamSSEBroadcastHandler by
 // mutating its internal configuration struct. Values are produced by
 // option helpers such as WithStreamSSEBroadcastHeartbeatInterval rather
-// than constructed directly, mirroring the StreamBrokerConfig /
-// WithRedisStreamBroker pattern used elsewhere in this package.
+// than constructed directly.
 type StreamSSEBroadcastConfig func(*streamSSEBroadcastConfigs)
 
 type streamSSEBroadcastConfigs struct {

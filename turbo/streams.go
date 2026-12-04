@@ -84,21 +84,20 @@ func StreamHeader(w http.ResponseWriter) {
 }
 
 // NewStreamBroker constructs a StreamBroker used to fan Turbo Streams
-// bytes out to subscribers on named streams. Without any Configs the
-// returned broker is backed by an in-process implementation (single Go
-// process, no persistence, no fan-out across replicas); pass
-// WithRedisStreamBroker to route Publish and Subscribe through Redis
-// PUB/SUB instead so multiple processes can share the same stream
-// space:
+// bytes out to subscribers on named streams. The returned broker is
+// backed by an in-process implementation (single Go process, no
+// persistence, no fan-out across replicas). To share the stream space
+// across multiple processes, use a distributed implementation instead,
+// such as Redis PUB/SUB from the turbo/redisbroker package:
 //
-//	sb := turbo.NewStreamBroker(turbo.WithRedisStreamBroker(rdb))
+//	sb := redisbroker.NewStreamBroker(rdb)
 //
 // The broker is safe for concurrent use and is intended to be built
 // once at start-up and shared across handlers: publish sites hand it
 // to Broadcast, and an SSE or WebSocket endpoint hands it to a Turbo
 // Streams subscribe handler on the read side.
-func NewStreamBroker(cfgs ...StreamBrokerConfig) StreamBroker {
-	return broker.New(cfgs...)
+func NewStreamBroker() StreamBroker {
+	return broker.New()
 }
 
 // StreamContent is the minimal contract Broadcast accepts as a source

@@ -1,30 +1,42 @@
 package broker
 
 import (
+	"errors"
 	"testing"
 
-	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestNew(t *testing.T) {
+	assert.NotNil(t, New())
+}
+
+func TestNewSubscription(t *testing.T) {
 	tests := []struct {
-		name string
-		cfgs []Config
+		name     string
+		closeErr error
 	}{
 		{
-			name: "no config returns default (in-process) broker",
-			cfgs: nil,
+			name:     "Close calls closeFn",
+			closeErr: nil,
 		},
 		{
-			name: "WithRedis returns a redis-backed broker",
-			cfgs: []Config{WithRedis(redis.NewClient(&redis.Options{Addr: "localhost:0"}))},
+			name:     "Close returns the error of closeFn",
+			closeErr: errors.New("boom"),
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			b := New(tt.cfgs...)
-			assert.NotNil(t, b)
+			ch := make(chan []byte)
+			called := 0
+			sub := NewSubscription(ch, func() error {
+				called++
+				return tt.closeErr
+			})
+
+			assert.Equal(t, (<-chan []byte)(ch), sub.PayloadCh)
+			assert.Equal(t, tt.closeErr, sub.Close())
+			assert.Equal(t, 1, called)
 		})
 	}
 }
