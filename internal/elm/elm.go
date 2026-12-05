@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/a-h/templ"
+	templruntime "github.com/a-h/templ/runtime"
 	"github.com/kakkky/hotwire-go/internal/attrs"
 	"github.com/kakkky/hotwire-go/internal/tag"
 )
@@ -110,10 +111,13 @@ func (e Elm) HTMLTag(extra ...template.HTMLAttr) template.HTML {
 }
 
 func writeOpenTag(ctx context.Context, w io.Writer, name tag.Tag, a attrs.Attrs, extra []template.HTMLAttr) error {
-	if _, err := io.WriteString(w, "<"+string(name)); err != nil {
+	// The functions of templ.ComponentScript values in a must be defined
+	// before the element calls them, so they are written before the tag.
+	var attrBuf bytes.Buffer
+	if err := templruntime.RenderAttributes(ctx, &attrBuf, w, string(name), a); err != nil {
 		return err
 	}
-	if err := templ.RenderAttributes(ctx, w, a); err != nil {
+	if _, err := io.WriteString(w, "<"+string(name)+attrBuf.String()); err != nil {
 		return err
 	}
 	for _, x := range extra {
