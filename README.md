@@ -29,7 +29,7 @@ load them from a CDN) and is **not** a router or web framework.
 
 ## Installation
 
-Requires Go 1.25.1 or newer.
+Requires Go 1.26 or newer.
 
 ```bash
 go get github.com/kakkky/hotwire-go
