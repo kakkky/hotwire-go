@@ -122,6 +122,8 @@ func TestStreamActionHelpers(t *testing.T) {
 		{name: "StreamBefore/with-extra", got: StreamBefore("messages", AttrMethodMorph()), action: "before", wantTarget: "messages", wantExtra: Attrs{{Key: "method", Value: "morph"}}},
 		{name: "StreamAfter/target-only", got: StreamAfter("messages"), action: "after", wantTarget: "messages"},
 		{name: "StreamAfter/with-extra", got: StreamAfter("messages", AttrMethodMorph()), action: "after", wantTarget: "messages", wantExtra: Attrs{{Key: "method", Value: "morph"}}},
+		{name: "StreamCustomAction/target-only", got: StreamCustomAction("highlight", "messages"), action: "highlight", wantTarget: "messages"},
+		{name: "StreamCustomAction/with-extra", got: StreamCustomAction("highlight", "messages", AttrMethodMorph()), action: "highlight", wantTarget: "messages", wantExtra: Attrs{{Key: "method", Value: "morph"}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -150,6 +152,14 @@ func TestStreamActionHelpers_EmptyTargetOmitsTargetAttr(t *testing.T) {
 			got:  StreamRemove("", AttrTargets(".notification")),
 			want: Attrs{
 				{Key: "action", Value: "remove"},
+				{Key: "targets", Value: ".notification"},
+			},
+		},
+		{
+			name: "StreamCustomAction with empty target and AttrTargets",
+			got:  StreamCustomAction("highlight", "", AttrTargets(".notification")),
+			want: Attrs{
+				{Key: "action", Value: "highlight"},
 				{Key: "targets", Value: ".notification"},
 			},
 		},

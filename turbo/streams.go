@@ -524,6 +524,69 @@ func StreamRefresh(extra ...Attrs) Elm {
 	}
 }
 
+// StreamCustomAction builds a <turbo-stream action="..." target="...">
+// element for a custom action, carrying the given action name, target, and
+// any additional Stream-specific attributes.
+//
+// The returned Elm renders the full
+// <turbo-stream action="..." target="..."><template>{children}</template></turbo-stream>
+// element when used as a templ.Component; for the html/template funcmap
+// path, the "turboStreamCustomAction" entry emits only the opening
+// <turbo-stream ...><template> pair, paired with "turboStreamEnd" for
+// </template></turbo-stream> so template markup can be written in between.
+//
+// Turbo applies only the built-in actions on its own. A custom action does
+// nothing until the page registers a function of the same name on
+// StreamActions; inside it, this is the <turbo-stream> element, so the
+// function can read its attributes, targetElements, and templateContent.
+//
+// Register it on the StreamActions of the Turbo that runs on the page. Turbo
+// exposes it as window.Turbo.StreamActions, which works however Turbo was
+// loaded, for example from a module script placed after ScriptImport:
+//
+//	window.Turbo.StreamActions.highlight = function () {
+//	    this.targetElements.forEach((el) => el.classList.add("highlight"))
+//	}
+//
+// Importing StreamActions from "@hotwired/turbo" through a bundler while the
+// page loads Turbo with ScriptImport gives a second copy of Turbo, and the
+// action registered on it never runs.
+//
+// The target is a single element id, as with the built-in actions. Pass an
+// empty target together with AttrTargets to address every element matched
+// by a CSS selector instead. The action and the target are HTML-escaped
+// before insertion; pass plain strings.
+//
+// Register via turbo.TemplateFuncMap and call from templates as:
+//
+//	{{ turboStreamCustomAction "..." "..." }}
+//	    ...
+//	{{ turboStreamEnd }}
+//
+// Alternatively, call it directly from an a-h/templ template
+// (https://github.com/a-h/templ) via the component-call syntax:
+//
+//	@turbo.StreamCustomAction("...", "...") {
+//	    ...
+//	}
+//
+// Turbo Handbook — Custom Actions:
+// https://turbo.hotwired.dev/handbook/streams#custom-actions
+func StreamCustomAction(action, target string, extra ...Attrs) Elm {
+	attrs := Attrs{{Key: "action", Value: action}}
+	if target != "" {
+		attrs = append(attrs, Attrs{{Key: "target", Value: target}}...)
+	}
+	for _, extraAttrs := range extra {
+		attrs = append(attrs, extraAttrs...)
+	}
+	return Elm{
+		Tag:      Tag("turbo-stream"),
+		InnerTag: Tag("template"),
+		Attrs:    attrs,
+	}
+}
+
 // AttrTargets renders targets="{selector}" on a <turbo-stream>.
 //
 // Turbo applies the stream action to every element matched by the given
