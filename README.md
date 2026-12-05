@@ -63,6 +63,8 @@ import (
 
 - All seven stream actions: `append`, `prepend`, `replace`, `update`,
   `remove`, `before`, `after`, plus `refresh`
+- Custom stream actions: `StreamCustomAction` for actions registered on
+  `StreamActions` in JavaScript
 - Extra stream attribute helpers: `targets`, `request-id`, `method="morph"`
 - Response helpers: `IsStreamRequest`, `RequestID`, `StreamHeader`
 

@@ -70,6 +70,7 @@ func TestTemplateFuncMap(t *testing.T) {
 				"turboStreamBefore",
 				"turboStreamAfter",
 				"turboStreamRefresh",
+				"turboStreamCustomAction",
 				"turboStreamEnd",
 				"turboAttrTargets",
 				"turboAttrRequestID",

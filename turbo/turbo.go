@@ -92,6 +92,7 @@ func TemplateFuncMap() template.FuncMap {
 		"turboStreamBefore":                 func(target string) template.HTML { return StreamBefore(target).HTMLTag() },
 		"turboStreamAfter":                  func(target string) template.HTML { return StreamAfter(target).HTMLTag() },
 		"turboStreamRefresh":                func() template.HTML { return StreamRefresh().HTMLTag() },
+		"turboStreamCustomAction":           func(action, target string) template.HTML { return StreamCustomAction(action, target).HTMLTag() },
 		"turboStreamEnd":                    func() template.HTML { return StreamAppend("").Close().HTMLTag() },
 		"turboAttrTargets":                  func(selector string) template.HTMLAttr { return AttrTargets(selector).HTMLAttr() },
 		"turboAttrRequestID":                func(id string) template.HTMLAttr { return AttrRequestID(id).HTMLAttr() },
